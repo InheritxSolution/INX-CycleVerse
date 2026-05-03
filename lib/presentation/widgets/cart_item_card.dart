@@ -1,21 +1,28 @@
-import 'package:cycleverse/data/data_model.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../domain/entities/cart_item.dart';
 
 class CartItemCard extends StatelessWidget {
-  const CartItemCard({super.key, required this.cycle});
+  const CartItemCard({
+    super.key,
+    required this.cartItem,
+    required this.onIncrement,
+    required this.onDecrement,
+  });
 
-  final Cycle cycle;
+  final CartItem cartItem;
+  final VoidCallback onIncrement;
+  final VoidCallback onDecrement;
 
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       alignment: Alignment.center,
       width: size.width,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Color.fromRGBO(36, 44, 59, 1),
         border: Border(
           bottom: BorderSide(width: 1, color: Color.fromRGBO(76, 87, 112, 1)),
@@ -26,72 +33,78 @@ class CartItemCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: EdgeInsets.all(10),
+            padding: const EdgeInsets.all(10),
             alignment: Alignment.center,
             height: 100,
             width: 100,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              color: Color.fromRGBO(76, 87, 112, 1),
+              color: const Color.fromRGBO(76, 87, 112, 1),
             ),
-            child: Image.asset(cycle.img),
+            child: Image.asset(cartItem.product.imageUrl),
           ),
           Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               Text(
-                cycle.name,
+                cartItem.product.name,
                 style: GoogleFonts.openSans(
                   color: Colors.white,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               SizedBox(
                 width: 240,
                 child: Row(
                   children: [
                     Text(
-                      '\$ ${cycle.price}',
+                      '\$ ${cartItem.product.price}',
                       style: GoogleFonts.openSans(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Spacer(),
-                    myButton(
-                      Icons.add,
-                      LinearGradient(
-                        colors: [
-                          Color.fromRGBO(75, 76, 237, 1),
-                          Color.fromRGBO(55, 182, 233, 1),
-                        ],
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
+                    const Spacer(),
+                    InkWell(
+                      onTap: onIncrement,
+                      child: myButton(
+                        Icons.add,
+                        const LinearGradient(
+                          colors: [
+                            Color.fromRGBO(75, 76, 237, 1),
+                            Color.fromRGBO(55, 182, 233, 1),
+                          ],
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                        ),
                       ),
                     ),
-                    SizedBox(width: 15),
-                    Text('2', style: GoogleFonts.openSans(color: Colors.white)),
-                    SizedBox(width: 15),
-                    myButton(
-                      Icons.remove,
-                      LinearGradient(
-                        colors: [
-                          Color.fromRGBO(24, 28, 36, 1),
-                          Color.fromRGBO(54, 62, 81, 1),
-                        ],
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
+                    const SizedBox(width: 15),
+                    Text('${cartItem.quantity}', style: GoogleFonts.openSans(color: Colors.white)),
+                    const SizedBox(width: 15),
+                    InkWell(
+                      onTap: onDecrement,
+                      child: myButton(
+                        Icons.remove,
+                        const LinearGradient(
+                          colors: [
+                            Color.fromRGBO(24, 28, 36, 1),
+                            Color.fromRGBO(54, 62, 81, 1),
+                          ],
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
             ],
           ),
         ],

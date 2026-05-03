@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
-import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
-import 'package:cycleverse/core/my_route_builder.dart';
-import 'package:cycleverse/data/data_model.dart';
-import 'package:cycleverse/view/screens/bike_detail_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../domain/entities/product.dart';
 
 class DescriptionScreen extends StatelessWidget {
-  const DescriptionScreen({super.key, required this.cycle});
+  const DescriptionScreen({super.key, required this.product});
 
-  final Cycle cycle;
+  final Product product;
 
   @override
   Widget build(BuildContext context) {
@@ -26,22 +24,20 @@ class DescriptionScreen extends StatelessWidget {
           ),
           width: size.width,
           height: 120,
-          decoration: BoxDecoration(color: Color.fromRGBO(10, 23, 34, 1.0)),
-          // color: Color.fromRGBO(10, 23, 34, 1.0),
+          decoration: const BoxDecoration(color: Color.fromRGBO(10, 23, 34, 1.0)),
           child: Row(
-            spacing: 20,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               InkWell(
                 onTap: () {
-                  Navigator.of(context).pop();
+                  context.pop();
                 },
                 child: Container(
                   height: 45,
                   width: 45,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    gradient: LinearGradient(
+                    gradient: const LinearGradient(
                       colors: [
                         Color.fromRGBO(75, 76, 237, 1),
                         Color.fromRGBO(55, 182, 233, 1),
@@ -50,18 +46,22 @@ class DescriptionScreen extends StatelessWidget {
                       end: Alignment.topCenter,
                     ),
                   ),
-                  child: ImageIcon(
+                  child: const ImageIcon(
                     AssetImage('assets/icons/backward.png'),
                     color: Colors.white,
                   ),
                 ),
               ),
-              Text(
-                cycle.name,
-                style: GoogleFonts.openSans(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(width: 20),
+              Expanded(
+                child: Text(
+                  product.name,
+                  style: GoogleFonts.openSans(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -74,7 +74,7 @@ class DescriptionScreen extends StatelessWidget {
           return Container(
             height: 120,
             width: size.width,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [
                   Color.fromRGBO(24, 28, 36, 1),
@@ -89,24 +89,20 @@ class DescriptionScreen extends StatelessWidget {
               ),
             ),
             child: Row(
-              spacing: 30,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 myButton('description', () {
-                  Navigator.of(context).push(
-                    MyRouteBuilder().buildPageRoute(
-                      BikeDetailScreen(cycle: cycle, selectedButton: 0),
-                      Offset(0, 1),
-                    ),
-                  );
+                  context.push('/details', extra: {
+                    'product': product,
+                    'selectedButton': 0,
+                  });
                 }, false),
+                const SizedBox(width: 30),
                 myButton('specifications', () {
-                  Navigator.of(context).push(
-                    MyRouteBuilder().buildPageRoute(
-                      BikeDetailScreen(cycle: cycle, selectedButton: 1),
-                      Offset(0, 1),
-                    ),
-                  );
+                  context.push('/details', extra: {
+                    'product': product,
+                    'selectedButton': 1,
+                  });
                 }, false),
               ],
             ),
@@ -123,11 +119,11 @@ class DescriptionScreen extends StatelessWidget {
             child: Container(
               height: size.height,
               width: size.width,
-              color: Color.fromRGBO(10, 23, 34, 1.0),
+              color: const Color.fromRGBO(10, 23, 34, 1.0),
               child: ClipPath(
                 clipper: MyCustomClipper(),
                 child: Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
                         Color.fromRGBO(75, 76, 237, 1),
@@ -147,7 +143,7 @@ class DescriptionScreen extends StatelessWidget {
             top: 0,
             bottom: 0,
             child: Image.asset(
-              cycle.img,
+              product.imageUrl,
               width: size.width,
               fit: BoxFit.fitWidth,
             ),
@@ -165,30 +161,22 @@ class DescriptionScreen extends StatelessWidget {
         width: 150,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Color.fromRGBO(54, 62, 81, 1),
+          color: const Color.fromRGBO(54, 62, 81, 1),
           borderRadius: BorderRadius.circular(8),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
               offset: Offset(-20, -20),
               blurRadius: 60,
               color: Color.fromRGBO(76, 87, 112, 0.5),
-              inset: true,
+              // inset: true,
             ),
             BoxShadow(
               offset: Offset(20, 20),
               blurRadius: 60,
               color: Color.fromRGBO(26, 28, 37, 1.0),
-              inset: true,
+              // inset: true,
             ),
           ],
-          // gradient: LinearGradient(
-          //   colors: [
-          //     Color.fromRGBO(24, 28, 36, 1),
-          //     Color.fromRGBO(54, 62, 81, 1),
-          //   ],
-          //   begin: Alignment.bottomCenter,
-          //   end: Alignment.topCenter,
-          // ),
         ),
         child: Text(
           title,

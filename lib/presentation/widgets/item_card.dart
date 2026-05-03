@@ -1,12 +1,12 @@
 import 'dart:ui';
-import 'package:cycleverse/data/data_model.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../domain/entities/product.dart';
 
 class ItemCard extends StatelessWidget {
-  const ItemCard({super.key, required this.cycle, required this.onTap});
+  const ItemCard({super.key, required this.product, required this.onTap});
 
-  final Cycle cycle;
+  final Product product;
   final void Function() onTap;
 
   @override
@@ -23,30 +23,33 @@ class ItemCard extends StatelessWidget {
                 child: Container(
                   width: 200,
                   height: 250,
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: const BoxDecoration(
                     color: Color.fromRGBO(38, 45, 58, 0.3),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SizedBox(height: 7),
-                      Image.asset(
-                        cycle.img,
-                        height: 110,
-                        width: 200,
-                        fit: BoxFit.fitWidth,
+                      const SizedBox(height: 7),
+                      Hero(
+                        tag: 'product-${product.id}',
+                        child: Image.asset(
+                          product.imageUrl,
+                          height: 110,
+                          width: 200,
+                          fit: BoxFit.fitWidth,
+                        ),
                       ),
                       Text(
-                        cycle.type,
+                        product.type,
                         style: GoogleFonts.openSans(
                           color: Colors.white70,
                           fontSize: 16,
                         ),
                       ),
                       Text(
-                        cycle.name,
+                        product.name,
                         style: GoogleFonts.openSans(
                           color: Colors.white,
                           fontSize: 20,
@@ -56,7 +59,7 @@ class ItemCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        '\$ ${cycle.price}',
+                        '\$ ${product.price}',
                         style: GoogleFonts.openSans(
                           color: Colors.white70,
                           fontSize: 16,
@@ -68,7 +71,7 @@ class ItemCard extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
+          const Positioned(
             top: 15,
             right: 15,
             child: ImageIcon(

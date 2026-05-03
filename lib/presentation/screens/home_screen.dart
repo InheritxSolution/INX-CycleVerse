@@ -1,14 +1,17 @@
 import 'dart:developer';
-
-import 'package:cycleverse/core/data_constant.dart';
-import 'package:cycleverse/view/screens/cart_screen.dart';
-import 'package:cycleverse/view/screens/description_screen.dart';
-import 'package:cycleverse/view/widgets/Navigation_bar_icon.dart';
-import 'package:cycleverse/view/widgets/item_card.dart';
-import 'package:cycleverse/view/widgets/offer_card.dart';
-import 'package:cycleverse/view/widgets/option_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../../core/data_constant.dart';
+import '../blocs/product/product_bloc.dart';
+import '../blocs/product/product_state.dart';
+import '../widgets/Navigation_bar_icon.dart';
+import '../widgets/item_card.dart';
+import '../widgets/offer_card.dart';
+import '../widgets/option_card.dart';
+import '../widgets/product_skeleton.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -37,18 +40,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           width: size.width,
           height: 120,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: Color.fromRGBO(10, 23, 34, 1.0),
-            // gradient: LinearGradient(
-            //   colors: [
-            //     Color.fromRGBO(24, 28, 36, 1),
-            //     Color.fromRGBO(54, 62, 81, 1),
-            //   ],
-            //   begin: Alignment.bottomCenter,
-            //   end: Alignment.topCenter,
-            // ),
           ),
-          // color: Color.fromRGBO(10, 23, 34, 1.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -65,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 45,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  gradient: LinearGradient(
+                  gradient: const LinearGradient(
                     colors: [
                       Color.fromRGBO(75, 76, 237, 1),
                       Color.fromRGBO(55, 182, 233, 1),
@@ -74,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     end: Alignment.topCenter,
                   ),
                 ),
-                child: ImageIcon(
+                child: const ImageIcon(
                   AssetImage('assets/icons/search.png'),
                   color: Colors.white,
                 ),
@@ -97,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ClipPath(
                 clipper: NavigationBarClipper(),
                 child: Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: Color.fromRGBO(24, 28, 36, 1),
                   ),
                 ),
@@ -126,11 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             setState(() {
                               selectedNavBarIndex = 0;
                             });
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => CartScreen(),
-                              ),
-                            );
+                            context.push('/cart');
                           }
                         },
                       ),
@@ -151,11 +141,11 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Container(
               height: size.height,
               width: size.width,
-              color: Color.fromRGBO(10, 23, 34, 1.0),
+              color: const Color.fromRGBO(10, 23, 34, 1.0),
               child: ClipPath(
                 clipper: MyCustomClipper(),
                 child: Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
                         Color.fromRGBO(75, 76, 237, 1),
@@ -175,12 +165,12 @@ class _HomeScreenState extends State<HomeScreen> {
             right: 0,
             bottom: 0,
             child: SingleChildScrollView(
-              physics: BouncingScrollPhysics(),
+              physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
-                  SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
+                  const SizedBox(height: 10),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 10,
                     ),
@@ -193,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         OptionCard(
-                          alignment: Alignment(0, 1),
+                          alignment: const Alignment(0, 1),
                           isSelected: selectedIndex == 0,
                           onTap: () {
                             setState(() {
@@ -202,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           },
                         ),
                         OptionCard(
-                          alignment: Alignment(0, 0.5),
+                          alignment: const Alignment(0, 0.5),
                           isSelected: selectedIndex == 1,
                           icon: 'assets/icons/battery.png',
                           onTap: () {
@@ -212,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           },
                         ),
                         OptionCard(
-                          alignment: Alignment(0, 0),
+                          alignment: const Alignment(0, 0),
                           isSelected: selectedIndex == 2,
                           icon: 'assets/icons/road.png',
                           onTap: () {
@@ -222,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           },
                         ),
                         OptionCard(
-                          alignment: Alignment(0, -0.5),
+                          alignment: const Alignment(0, -0.5),
                           isSelected: selectedIndex == 3,
                           icon: 'assets/icons/mountain.png',
                           onTap: () {
@@ -232,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           },
                         ),
                         OptionCard(
-                          alignment: Alignment(0, -1),
+                          alignment: const Alignment(0, -1),
                           isSelected: selectedIndex == 4,
                           icon: 'assets/icons/hel.png',
                           onTap: () {
@@ -244,39 +234,85 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-                  SizedBox(height: 20),
-                  MediaQuery.removePadding(
-                    context: context,
-                    removeTop: true,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 20, right: 20),
-                      child: GridView.builder(
-                        padding: EdgeInsets.only(bottom: 120),
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 20,
-                          crossAxisSpacing: 20,
-                          mainAxisExtent: 250,
+                  const SizedBox(height: 20),
+                  BlocBuilder<ProductBloc, ProductState>(
+                    builder: (context, state) {
+                      if (state is ProductLoading) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 20,
+                              crossAxisSpacing: 20,
+                              mainAxisExtent: 250,
+                            ),
+                            itemCount: 4,
+                            itemBuilder: (context, index) => const ProductSkeleton(),
+                          ),
+                        );
+                      } else if (state is ProductLoaded) {
+                        return MediaQuery.removePadding(
+                          context: context,
+                          removeTop: true,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 20, right: 20),
+                            child: GridView.builder(
+                              padding: const EdgeInsets.only(bottom: 120),
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 20,
+                                crossAxisSpacing: 20,
+                                mainAxisExtent: 250,
+                              ),
+                              itemCount: state.products.length,
+                              itemBuilder: (context, index) {
+                                return ItemCard(
+                                  product: state.products[index],
+                                  onTap: () {
+                                    context.push('/details', extra: {
+                                      'product': state.products[index],
+                                      'selectedButton': 0,
+                                    });
+                                  },
+                                );
+                              },
+                            ),
+                          ),
+                        );
+                      } else if (state is ProductError) {
+                        return Center(child: Text(state.message));
+                      }
+                      return const SizedBox();
+                    },
+                  ),
+                  const SizedBox(height: 30),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 120),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Developed with ❤️ by',
+                          style: GoogleFonts.openSans(
+                            color: Colors.white54,
+                            fontSize: 14,
+                          ),
                         ),
-                        itemCount: DataConstant().data.length,
-                        itemBuilder: (context, index) {
-                          return ItemCard(
-                            cycle: DataConstant().data[index],
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => DescriptionScreen(
-                                        cycle: DataConstant().data[index],
-                                      ),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Inheritx Solutions',
+                          style: GoogleFonts.openSans(
+                            color: Colors.blue,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -316,10 +352,6 @@ class NavigationBarClipper extends CustomClipper<Path> {
           ..lineTo(size.width, 0)
           ..lineTo(size.width, size.height)
           ..lineTo(0, size.height)
-          // ..moveTo(size.width * 0.7, size.height / 4)
-          // ..lineTo(0, size.height)
-          // ..lineTo(size.width, size.height)
-          // ..lineTo(size.width, size.height / 3)
           ..close();
 
     return path;

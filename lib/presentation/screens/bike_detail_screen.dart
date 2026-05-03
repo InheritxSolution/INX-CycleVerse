@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart' hide BoxDecoration, BoxShadow;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inset_shadow/flutter_inset_shadow.dart';
-import 'package:cycleverse/data/data_model.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../domain/entities/product.dart';
+import '../blocs/cart/cart_bloc.dart';
+import '../blocs/cart/cart_event.dart';
 
 class BikeDetailScreen extends StatefulWidget {
   const BikeDetailScreen({
     super.key,
-    required this.cycle,
+    required this.product,
     required this.selectedButton,
   });
 
-  final Cycle cycle;
+  final Product product;
   final int selectedButton;
 
   @override
@@ -18,12 +22,13 @@ class BikeDetailScreen extends StatefulWidget {
 }
 
 class _BikeDetailScreenState extends State<BikeDetailScreen> {
+  int selectedButton = 0;
+  final pageController = PageController();
+
   @override
   void initState() {
     super.initState();
-    setState(() {
-      selectedButton = widget.selectedButton;
-    });
+    selectedButton = widget.selectedButton;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (pageController.hasClients) {
         pageController.jumpToPage(widget.selectedButton);
@@ -31,13 +36,11 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
     });
   }
 
-  int selectedButton = 0;
-
-  final pageController = PageController(
-    initialPage: 0,
-    viewportFraction: 1,
-    keepPage: true,
-  );
+  @override
+  void dispose() {
+    pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,22 +58,20 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
           ),
           width: size.width,
           height: 120,
-          decoration: BoxDecoration(color: Color.fromRGBO(10, 23, 34, 1.0)),
-          // color: Color.fromRGBO(10, 23, 34, 1.0),
+          decoration: const BoxDecoration(color: Color.fromRGBO(10, 23, 34, 1.0)),
           child: Row(
-            spacing: 20,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               InkWell(
                 onTap: () {
-                  Navigator.of(context).pop();
+                  context.pop();
                 },
                 child: Container(
                   height: 45,
                   width: 45,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    gradient: LinearGradient(
+                    gradient: const LinearGradient(
                       colors: [
                         Color.fromRGBO(75, 76, 237, 1),
                         Color.fromRGBO(55, 182, 233, 1),
@@ -79,7 +80,7 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
                       end: Alignment.topCenter,
                     ),
                   ),
-                  child: RotatedBox(
+                  child: const RotatedBox(
                     quarterTurns: 3,
                     child: ImageIcon(
                       AssetImage('assets/icons/backward.png'),
@@ -88,6 +89,7 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
                   ),
                 ),
               ),
+              const SizedBox(width: 20),
               Text(
                 'choose your bike',
                 style: GoogleFonts.openSans(
@@ -106,7 +108,7 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
           return Container(
             height: 440,
             width: size.width,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [
                   Color.fromRGBO(24, 28, 36, 1),
@@ -124,13 +126,11 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(left: 15, right: 15, top: 30),
+                  padding: const EdgeInsets.only(left: 15, right: 15, top: 30),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 5,
                     children: [
                       Row(
-                        spacing: 30,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           myButton('description', () {
@@ -139,6 +139,7 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
                               selectedButton = 0;
                             });
                           }, selectedButton == 0),
+                          const SizedBox(width: 30),
                           myButton('specifications', () {
                             pageController.jumpToPage(1);
                             setState(() {
@@ -147,11 +148,11 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
                           }, selectedButton == 1),
                         ],
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       SizedBox(
                         height: 220,
                         width: size.width,
-                        child: PageView.custom(
+                        child: PageView(
                           onPageChanged: (value) {
                             setState(() {
                               selectedButton = value;
@@ -159,24 +160,23 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
                           },
                           controller: pageController,
                           scrollDirection: Axis.horizontal,
-                          childrenDelegate: SliverChildListDelegate([
+                          children: [
                             Column(
-                              spacing: 8,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  widget.cycle.name,
+                                  widget.product.name,
                                   style: GoogleFonts.openSans(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w500,
                                     color: Colors.white,
                                   ),
                                 ),
-                                SizedBox(
-                                  height: 180,
+                                const SizedBox(height: 8),
+                                Expanded(
                                   child: SingleChildScrollView(
                                     child: Text(
-                                      'The LR01 uses the same design as the most iconic bikes from PEUGEOT Cycles\' 130-year history and combines it with agile, dynamic performance that\'s perfectly suited to navigating today\'s cities. As well as a lugged steel frame and iconic PEUGEOT black-and-white chequer design, this city bike also features a 16-speed Shimano Claris drivetrain.',
+                                      widget.product.description,
                                       style: GoogleFonts.openSans(
                                         fontSize: 16,
                                         color: Colors.white,
@@ -187,22 +187,21 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
                               ],
                             ),
                             Column(
-                              spacing: 8,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  widget.cycle.name,
+                                  'Specifications',
                                   style: GoogleFonts.openSans(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w500,
                                     color: Colors.white,
                                   ),
                                 ),
-                                SizedBox(
-                                  height: 180,
+                                const SizedBox(height: 8),
+                                Expanded(
                                   child: SingleChildScrollView(
                                     child: Text(
-                                      'Te design as the most iconic bikes from PEUGEOT Cycles\' 130-year history and combines it with agile, dynamic performance that\'s perfectly suited to navigating today\'s cities. As well as a lugged steel frame and iconic PEUGEOT black-and-white chequer design, this city bike also features a 16-speed Shimano Claris drivetrain.',
+                                      'Model: ${widget.product.name}\nCategory: ${widget.product.type}\nFrame: Lightweight Alloy\nDrivetrain: 16-speed Shimano Claris\nWeight: 9.5 kg',
                                       style: GoogleFonts.openSans(
                                         fontSize: 16,
                                         color: Colors.white,
@@ -212,17 +211,17 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
                                 ),
                               ],
                             ),
-                          ]),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Expanded(
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+                    decoration: const BoxDecoration(
                       color: Color.fromRGBO(36, 44, 59, 1),
                       borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(30),
@@ -233,35 +232,51 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          '\$ ${widget.cycle.price}',
+                          '\$ ${widget.product.price}',
                           style: GoogleFonts.openSans(
                             fontSize: 24,
                             fontWeight: FontWeight.w600,
                             color: Colors.blue,
                           ),
                         ),
-                        Spacer(),
-                        Container(
-                          height: 50,
-                          width: 160,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Color.fromRGBO(75, 76, 237, 1),
-                                Color.fromRGBO(55, 182, 233, 1),
-                              ],
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
+                        const Spacer(),
+                        InkWell(
+                          onTap: () {
+                            context.read<CartBloc>().add(
+                                  AddToCart(product: widget.product),
+                                );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('${widget.product.name} added to cart'),
+                                action: SnackBarAction(
+                                  label: 'View Cart',
+                                  onPressed: () => context.push('/cart'),
+                                ),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            height: 50,
+                            width: 160,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color.fromRGBO(75, 76, 237, 1),
+                                  Color.fromRGBO(55, 182, 233, 1),
+                                ],
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            'Add to Cart',
-                            style: GoogleFonts.openSans(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
+                            child: Text(
+                              'Add to Cart',
+                              style: GoogleFonts.openSans(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
@@ -276,19 +291,13 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
       ),
       body: Stack(
         children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0,
+          Positioned.fill(
             child: Container(
-              height: size.height,
-              width: size.width,
-              color: Color.fromRGBO(10, 23, 34, 1.0),
+              color: const Color.fromRGBO(10, 23, 34, 1.0),
               child: ClipPath(
                 clipper: MyCustomClipper(),
                 child: Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
                         Color.fromRGBO(75, 76, 237, 1),
@@ -307,10 +316,13 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
             right: 0,
             top: 0,
             bottom: 440,
-            child: Image.asset(
-              widget.cycle.img,
-              width: size.width,
-              fit: BoxFit.fitWidth,
+            child: Hero(
+              tag: 'product-${widget.product.id}',
+              child: Image.asset(
+                widget.product.imageUrl,
+                width: size.width,
+                fit: BoxFit.fitWidth,
+              ),
             ),
           ),
         ],
@@ -326,34 +338,33 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
         width: 150,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Color.fromRGBO(54, 62, 81, 1),
+          color: const Color.fromRGBO(54, 62, 81, 1),
           borderRadius: BorderRadius.circular(15),
           boxShadow: [
-            if (!isActive) BoxShadow(color: Color.fromRGBO(54, 62, 81, 0.2)),
+            if (!isActive) const BoxShadow(color: Color.fromRGBO(54, 62, 81, 0.2)),
             if (!isActive)
-              BoxShadow(
+              const BoxShadow(
                 offset: Offset(-20, -20),
                 blurRadius: 60,
                 color: Color.fromRGBO(76, 87, 112, 0.5),
                 inset: true,
               ),
             if (!isActive)
-              BoxShadow(
+              const BoxShadow(
                 offset: Offset(20, 20),
                 blurRadius: 60,
                 color: Color.fromRGBO(26, 28, 37, 1.0),
                 inset: true,
               ),
             if (isActive)
-              BoxShadow(
+              const BoxShadow(
                 color: Colors.white,
                 blurRadius: 5,
                 spreadRadius: 0.2,
-                offset: const Offset(-0.5, -0.5),
+                offset: Offset(-0.5, -0.5),
               ),
-
             if (isActive)
-              BoxShadow(
+              const BoxShadow(
                 blurRadius: 6,
                 spreadRadius: 3,
                 color: Colors.black,
