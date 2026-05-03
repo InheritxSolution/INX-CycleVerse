@@ -30,11 +30,13 @@ class OfferCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Align(
-                        alignment: Alignment.center,
-                        child: Image.asset(
-                          'assets/cycle.png',
-                          fit: BoxFit.cover,
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: Image.asset(
+                            'assets/cycle.png',
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                       Text(
